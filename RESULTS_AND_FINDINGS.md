@@ -17,7 +17,7 @@ We compared criteria for choosing a polynomial degree from small training sample
 
 **Question.** How do training-set size and covariate-shift strength affect the ability of different model-selection criteria to choose a regression model with low prediction error on a shifted target distribution?
 
-**Hypotheses (exploratory; formulated during the pilot phase, so treat them as framing, not as pre-registered tests).**
+**Hypotheses (exploratory; formulated during the project, not pre-registered tests).**
 - H1: importance-weighted CV has limited advantage over ordinary CV at small n, because the weights concentrate (small effective sample size).
 - H2: more conservative complexity penalties (VC, BIC) lose less than CV under shift when the model family is misspecified.
 - H3: no single fixed model complexity dominates across settings.
@@ -99,7 +99,7 @@ Additional real-data runs at λ = 1.00:
 | Airfoil frequency | 0.50 | 0.47 | 0.43 |
 | Power Plant AT | 0.50 | 0.45 | 0.43 |
 
-At strong shift (δ or λ = 1) the weights already carry only 42–49% of the nominal sample, which is the mechanism behind IWCV's variance problem at small n.
+At strong shift (δ or λ = 1) the weights carry only about 42–50% of the nominal sample. This is consistent with the variance concern for IWCV, but the ESS pattern alone does not establish a causal mechanism.
 
 ### 3.2 Median regret ratio by setting
 
@@ -207,7 +207,7 @@ Hit rate at λ = 1.0 (abalone):
 | 40 | 0.41 | 0.16 | 0.37 | 0.56 | 0.25 | 0.29 |
 | 80 | 0.31 | 0.06 | 0.28 | 0.49 | 0.18 | 0.23 |
 
-### 3.3 Paired comparisons (shifted cells only: 6 per setting)
+### 3.3 Paired comparisons (shifted cells: 6 per setting, 7 settings)
 
 Each row counts, over the six shifted cells (δ or λ ∈ {0.5, 1.0} × n ∈ {20, 40, 80}), how many 95% intervals put A better than B, tie, or A worse. For base, cubic, and noisy the paired files come from the earlier run (which had no BESTFIX pairs).
 
@@ -287,7 +287,7 @@ Each row counts, over the six shifted cells (δ or λ ∈ {0.5, 1.0} × n ∈ {2
 By setting (counts are A better / tie / A worse):
 
 | Comparison | base | cubic | noisy | quintic | abalone | airfoil | power plant |
-|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|---|
 | IWCV vs CV | 0/6/0 | 0/4/2 | 1/5/0 | 0/6/0 | 0/6/0 | 1/5/0 | 0/4/2 |
 | VC vs CV | 0/6/0 | 1/5/0 | 3/3/0 | 6/0/0 | 6/0/0 | 3/3/0 | 0/0/6 |
 | VC vs IWCV | 0/4/2 | 3/3/0 | 0/6/0 | 6/0/0 | 6/0/0 | 1/5/0 | 0/0/6 |
@@ -368,9 +368,9 @@ Median regret of *always* using degree d (columns), by cell. The cell label is (
 | 1.0, 40 | 1.00 | 1.20 | 1.97 | 21.82 | 364.92 | 9,538 |
 | 1.0, 80 | 1.00 | 1.09 | 1.54 | 5.91 | 74.06 | 1,051 |
 
-Best criterion versus the hindsight-best fixed degree (BESTFIX):
+For the four synthetic scenarios and Abalone, best criterion versus the hindsight-best fixed degree (BESTFIX):
 
-- base — best criterion beats BESTFIX in 0 of 9 cells; cubic — 0 of 9; noisy — 0 of 9; quintic — 1 of 9 (only at δ = 1.0, n = 20, where VC has 1.93 against BESTFIX's 2.18); abalone — 0 of 9.
+- base — best criterion beats BESTFIX in 0 of 9 cells; cubic — 0 of 9; noisy — 0 of 9; quintic — 1 of 9 (only at δ = 1.0, n = 20, where VC has 1.93 against BESTFIX's 2.18); abalone — 0 of 9. The added Airfoil and Power Plant strong-shift comparisons are summarized in Section 3.5.
 - Under strong shift in **base** and **noisy**, the best fixed degree is 1 or 2, and a fixed degree 2 beats every criterion (e.g. noisy, δ = 1.0: degree 2 gives regret 1.32 / 1.41 / 1.55 for n = 20 / 40 / 80, against 1.88 / 2.25 / 2.13 for the best criterion).
 - But a fixed degree 2 fails badly where more complexity is needed: **cubic**, δ = 1.0: regret 21 / 28 / 38 for n = 20 / 40 / 80; **quintic**, n = 80, δ = 1.0: 36 (degree 2) and 26 (degree 3).
 - Caveat on design: the base and noisy targets are roughly cubic over the training range, so a fixed degree 3 looked artificially safe in the first three scenarios. The quintic scenario was added to remove that bias.
@@ -401,23 +401,23 @@ The Power Plant workbook contains five shuffled copies of the same pool; only on
 
 ### 4.1 Supported by the data
 
-1. **IWCV (exact weights) did not reliably beat CV.** Across the 30 shifted cells: 1 better, 27 ties, 2 worse (the 2 worse are in the cubic scenario at δ = 1.0, n = 20 and 80). At δ = 1.0 the weights carry less than half the nominal sample.
-2. **VC penalization was never significantly worse than CV in the shifted cells and was often better.** Across the 30 shifted cells VC vs. CV is 16 better, 14 ties, 0 worse. VC beat CV in every quintic and abalone cell. VC needs no knowledge of the noise.
-3. **VC vs. IWCV is setting dependent:** 15 better, 13 ties, 2 worse. The 2 worse are in the base scenario at δ = 1.0, n = 20 and 40.
+1. **IWCV (exact weights) did not reliably beat CV.** Across 42 shifted cells, IWCV was better in 2, tied in 36, and worse in 4. At δ or λ = 1.0 the weights carry less than half the nominal sample.
+2. **VC's comparison with CV depends on the setting.** Across 42 shifted cells, VC was better in 19, tied in 17, and worse in 6. All six losses were in the Power Plant univariate run; VC was better in all six Abalone cells and in three of six Airfoil cells. This does not support a universal VC advantage.
+3. **VC vs. IWCV is also setting dependent:** across 42 shifted cells, VC was better in 16, tied in 18, and worse in 8. All six Power Plant comparisons favored IWCV over VC; the intervals are unadjusted.
 4. **VC is competitive with BIC that knows the true noise** (ties in 21 of 24 shifted cells in base, cubic, noisy, and quintic; better in 3). Against AIC with known noise, VC is better in all 12 shifted cells of base and noisy, and ties in cubic and mostly in quintic.
 5. **Estimating the noise from the same small sample hurts AIC/BIC** at small n (e.g. base, δ = 1.0, n = 20: AIC_est 29.6 and BIC_est 8.7 against VC 5.1).
-6. **No fixed degree is safe across settings** (Section 3.4). Selection criteria act as insurance: they never reach the hindsight-best fixed degree, but their worst case is bounded, while a fixed low degree can fail by an order of magnitude when more complexity is needed.
+6. **No fixed degree is safe across settings** (Section 3.4). Selection can avoid committing to one complexity, but it does not guarantee low regret or beat the hindsight reference. In the tested scenarios, some fixed low degrees fail by an order of magnitude when more complexity is needed.
 7. **Conservative criteria pay off when the truth is simple or n is small; they lag when complexity is needed.** Quintic, n = 40: at δ = 1.0 VC's median chosen degree is 2 against the true degree 5 (VC regret across shifts 1.8–2.6); by n = 80 VC picks 5 (regret 1.00–1.15).
-8. **Real data (abalone): VC matched the hindsight-best fixed model** (median regret 1.00–1.02 in all 9 cells; picks degree 1) while CV and IWCV lost about 5–28% under tilt (λ ≥ 0.5: median regret 1.05–1.28). VC beat CV, IWCV, BIC, BIC_est, and AIC_est in all 9 cells.
+8. **Real-data results differ across the three univariate cases.** On Abalone, VC matched the hindsight-best degree-1 model (median regret 1.00–1.02) and beat CV and IWCV in all six shifted cells. On Airfoil, VC was close to CV and IWCV; it beat CV in three shifted cells and tied in three. On Power Plant, CV and IWCV were closer to the hindsight-best degrees (2 / 3 / 3 at n = 20 / 40 / 80); VC selected lower median degrees (1 / 1 / 2) and had higher regret than CV in all six shifted cells. These results are specific to the selected single input for each dataset.
 
 ### 4.2 Not supported / do not claim
 
-- That VC is best in general. Its advantage here comes where the optimal complexity is low or n is small.
+- That VC is best in general or consistently wins on real data. The Power Plant results show the opposite comparison against CV for the selected input.
 - That IWCV is useless: only exact weights, Gaussian/tilt shifts, and polynomial models were tested; estimated weights were not.
 - Any **mechanism** for why VC wins (e.g. "its rigidity acts as a regularizer") — not tested.
 - That the results hold for kNN, SVM, other model families, higher-dimensional inputs, or other shift types.
 - That model selection under distribution shift is "underexplored" in general (related work exists, e.g. OOD performance prediction). Claim only the specific gap in Section 7.
-- Formal significance across the whole study (many cells, no correction).
+- Formal significance across the whole study (many dependent cells, no correction); the paired intervals are exploratory.
 
 ---
 
@@ -430,7 +430,9 @@ The Power Plant workbook contains five shuffled copies of the same pool; only on
 | Narrowed to polynomial degree selection only (no kNN, no ridge) | VC dimension for kNN needs an approximation; ridge complexity ambiguous |
 | Used the lecture's additive AIC/BIC (known and estimated noise) | matches Lecture Set 4 and Cherkassky & Ma; likelihood forms kept as extra baselines |
 | Added BESTFIX and the quintic scenario | to test whether selection beats a simple fixed choice, and to remove a design bias toward low degrees |
-| Chose Abalone, rejected Concrete (age) | continuous input, large pool, smooth tilt (see Section 2.4) |
+| Used Abalone, Airfoil, and Power Plant as real-data case studies; retained Concrete (age) as a rejected candidate | Adds distinct univariate relationships while keeping the original model and complexity definition |
+| Used one input per added dataset (Airfoil frequency; Power Plant AT) | Preserves comparability with the single-input polynomial experiment; these exploratory choices do not evaluate all predictors |
+| Used only Sheet1 of the Power Plant workbook | The five sheets contain the same pool in different orders, not independent datasets |
 | Summarized with medians and paired bootstrap intervals | errors are heavy-tailed |
 | Reviewed the teammate's literature review against the papers (Cherkassky & Ma, Sugiyama & Müller, Kouw et al.) | found the AWSRM mislabel, leftover citation markers, and over-strong "underexplored" and "lack of guidelines" claims; fixed in Section 7 |
 
@@ -442,10 +444,10 @@ The Power Plant workbook contains five shuffled copies of the same pool; only on
 - **BESTFIX is optimistic** (chosen using test-distribution regret on the same repetitions). It is a reference, not a competitor.
 - **Known-noise AIC/BIC have extra information** the other criteria lack.
 - **Shift-aware information criteria were not tested.** Ordinary AIC/BIC ignore the importance weights; importance-weighted AIC-type estimators exist (Sugiyama & Müller 2005; Shimodaira 2000 for likelihood weighting) and are a natural extension.
-- **Real data:** one dataset, one input, near-linear relation (best fixed degree is 1 almost everywhere), finite-pool weights, noise floor included in the regret ratio (so ratios are compressed toward 1).
+- **Real data:** three selected single-input case studies, not multivariate modeling; finite-pool weights are exact only relative to each pool; observed-label noise remains in the regret ratio and compresses ratios toward 1. Airfoil frequency has only 21 distinct values. Input selection for Airfoil and Power Plant followed exploratory diagnostics, not a preregistered protocol.
 - **Statistics:** 95% intervals without multiplicity correction; cells are not independent; medians describe typical, not mean, behavior.
 - **Heavy tails:** high-degree polynomials explode in the tail (abalone fixed degree 6 has regret in the thousands), which is part of the phenomenon but dominates means.
-- **Reproducibility:** fixed seed 0; the base/cubic/noisy numbers were reproduced exactly between two script versions.
+- **Reproducibility:** fixed seed 0; the base/cubic/noisy numbers were reproduced exactly between two script versions. Power Plant uses one of five shuffled copies of the same pool.
 
 ---
 
@@ -480,7 +482,7 @@ The Power Plant workbook contains five shuffled copies of the same pool; only on
 - Remove the leftover AI citation markers and the duplicated template and broken URL in that document.
 - Do **not** claim that model selection under distribution shift is "underexplored" in general: the two surveys do not say so, and OOD evaluation work includes performance prediction. Claim only the specific gap below.
 - Use our terms: *regret ratio* (called "Error Ratio" in the review) and *hit rate* (called "Selection Frequency").
-- Update the review's Q&A: with exact weights, IWCV did **not** reliably beat CV in our pilot, and VC/BIC were competitive.
+- Update the review's Q&A: with exact weights, IWCV did **not** reliably beat CV; VC's comparison with CV varies by setting, including the Power Plant case.
 - Add what the review lacks: AWSRM (#8), shift-aware information-criterion variants (#3, #9; not tested here), and CV-vs-bound comparisons (#10).
 
 **Gap statement (use this wording; keep "we found no").**
@@ -500,20 +502,23 @@ Commands (from the folder with the scripts; defaults: 300 repetitions, seed 0):
 
 ```
 python model_selection_experiment_v4.py --scenario all --reps 300 --out results_v4
-python model_selection_experiment_v4.py --scenario quintic --reps 300 --out results_v4
 python real_data_experiment.py --uci 1 --x shell --y rings --reps 300 --name abalone_shell
+python real_data_experiment.py --data airfoil_self_noise.dat --x frequency --y sound_pressure_level --reps 300 --seed 0 --name airfoil_frequency --out results_real
+python real_data_experiment.py --data Folds5x2_pp.xlsx --x AT --y PE --reps 300 --seed 0 --name powerplant_AT --out results_real
 ```
 
 Requirements: Python 3.9+, `numpy`, `pandas`, `matplotlib`; for the real-data runner also `ucimlrepo` (internet) or a local CSV/Excel file via `--data`.
-Outputs per setting: `summary.csv`, `median_ci.csv`, `paired_vs_baselines.csv`, `fixed_degree_table.csv`, `ess.csv`, `raw.csv`, and two figures (`fig_regret_vs_shift.png`, `fig_ess.png`).
+For Airfoil, the runner reads the whitespace-delimited `.dat` file directly and assigns the standard column names. The Power Plant `.xlsx` reader uses the first sheet; all five sheets contain the same rows in different orders.
+
+Outputs per setting: `summary.csv`, `median_ci.csv`, `paired_vs_baselines.csv`, `fixed_degree_table.csv`, `ess.csv`, `raw.csv`, `diagnostic.png`, and two figures (`fig_regret_vs_shift.png`, `fig_ess.png`). The added real-data outputs are under `results_real/airfoil_frequency/` and `results_real/powerplant_AT/`.
 
 ---
 
-## 9. Open items before 10/26
+## 9. Final-report and presentation handoff
 
-1. Send the instructor the question: are preliminary results required, and is a replication-with-extension acceptable?
-2. **Read in full:** AWSRM (Chen & Yang 2019), Kouw & Loog (2018, ICPR), Sugiyama et al. (2007), and skim Sugiyama & Müller (2005) if access allows.
-3. **Verify:** venue/year of Kouw, Krijthe & Loog; authors of "Model selection via the VC dimension" (JMLR 2019) and of the resampling-penalization paper; KLIEP and KMM versions to cite.
-4. Clean the teammate's literature review (Section 7, "Corrections applied") and update its Q&A to match the pilot results.
-5. Decide which figures go on slides (suggested: base and quintic regret-vs-shift, abalone regret-vs-shift, effective sample size).
-6. Rehearse a 12-minute talk with QA.
+1. Use the three-dataset comparison as a **scope-limited real-data result**: the experiments use one selected predictor per dataset, not all available predictors.
+2. For the main real-data figure/table, compare VC, CV, and IWCV at λ = 1.0 across Abalone, Airfoil, and Power Plant; keep the per-dataset `paired_vs_baselines.csv` tables available for QA.
+3. State that the shifts are constructed finite-pool tilts and the weights are exact only relative to the sampled pool.
+4. Describe paired intervals as unadjusted exploratory comparisons; do not claim formal significance across all cells or a universally best criterion.
+5. Before citing literature on slides, finish the verification items marked **R** in Section 7 and use the specific-gap wording there.
+6. Use consistent terminology throughout: *regret ratio*, *hit rate*, *BESTFIX (hindsight reference)*, and *covariate shift*.

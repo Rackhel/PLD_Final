@@ -1,10 +1,10 @@
-# Presenter notes
+# Presenter notes — final project
 
-This script follows the 12 main slides in the final PDF. Aim for about 11 minutes 30 seconds, leaving roughly 30 seconds of buffer within the 12-minute slot.
+This script supports the final 12-slide outline. Aim for about 11 minutes 30 seconds, leaving roughly 30 seconds of buffer within the 12-minute slot.
 
-**Check before presenting:** Slide 10 of the PDF labels the VC-vs-CV count as 16/14/0, but that is the total across all 30 shifted cells, including Abalone. For the 24 shifted synthetic cells shown on Slide 10, the correct count is **10/14/0** (better / tie / worse). The 16/14/0 total belongs on the summary slide. If the PDF cannot be updated, explain the distinction aloud.
+**Check before presenting:** Keep the counts scoped to their comparison set. The 24 shifted synthetic cells give VC-vs-CV = **10/14/0**; all 42 shifted cells across the synthetic and three real-data cases give **19/17/6** (better / tie / worse). The six losses are all in the Power Plant case. The paired intervals are unadjusted and exploratory.
 
-**Literature check:** The project notes still mark Sugiyama et al. (2007), Kouw & Loog (2018), and Chen & Yang (2019) as requiring a full read before presenting; they also flag the venue/year for Kouw, Krijthe & Loog as unconfirmed. Verify these items before relying on detailed claims about those papers.
+**Literature check:** Verify the items marked **R** in `RESULTS_AND_FINDINGS.md` before relying on detailed claims about those papers; the venue/year for Kouw, Krijthe & Loog is still unconfirmed in the project notes.
 
 # Slide 1 — Title (≈20 sec)
 
@@ -92,7 +92,7 @@ This is the research gap we aim to address.
 
 Our contribution is not a new algorithm.
 
-Instead, we build a controlled simulation benchmark, include a real-data validation using the Abalone dataset, and compare these criteria under varying experimental conditions.
+Instead, we build a controlled simulation benchmark and include three real-data univariate case studies: Abalone, Airfoil Self-Noise, and Combined Cycle Power Plant.
 
 We also include a simple fixed-degree baseline to evaluate whether model selection actually provides additional value. Shift-aware information-criterion variants exist, but we did not test them.
 
@@ -148,15 +148,15 @@ We also report paired bootstrap 95% confidence intervals and track the effective
 Finally, we include BESTFIX, the best single fixed degree chosen in hindsight. It is an optimistic reference rather than a deployable competitor, and it helps us see whether any one degree is safe across the different settings.
 
 # Slide 9 — Real Data, Resources, and Ethics (≈50 sec)
-Besides synthetic experiments, we also include a real-data evaluation using the UCI Abalone dataset.
+Besides the synthetic study, we use three public datasets as finite pools: Abalone, Airfoil Self-Noise, and Combined Cycle Power Plant.
 
-The dataset has 4,177 rows; the input is shell weight and the target is the number of rings.
+For consistency with our univariate polynomial design, each real-data run uses one selected input: shell weight for Abalone, frequency for Airfoil, and ambient temperature for Power Plant.
 
-To create covariate shift, we tilt the finite dataset toward larger shell weights while keeping the recorded labels unchanged. The weights are exact relative to this data pool, not to a real-world target population.
+We create covariate shift by tilting each pool toward larger values of its selected input while keeping the recorded labels unchanged. The weights are exact relative to each finite pool, not to a real-world target population. These are univariate case studies, not multivariate evaluations.
 
-The experiments use Python on a standard laptop and a public dataset.
+The experiments use Python on a standard laptop and public datasets. The Power Plant workbook contains five shuffled copies of the same observations; we use one copy only.
 
-The dataset contains non-personal measurements and we did not handle any animals, so ethics approval was not required for this project.
+The datasets contain non-personal measurements and we did not handle any animals, so ethics approval was not required for this project.
 
 For reproducibility, we use fixed seeds and save the outputs as CSV files.
 
@@ -168,23 +168,19 @@ In the quintic scenario, where greater complexity is needed, low fixed degrees f
 Across the 24 shifted synthetic cells, IWCV with exact weights beat CV once, tied 21 times, and was worse twice. VC beat CV in 10 cells, tied in 14, and was never worse. These are paired-bootstrap comparisons without a multiple-comparison correction, so we describe the pattern rather than claim a universal winner.
 
 # Slide 11 — Real-Data Results (≈1 min 15 sec)
-On Abalone, VC matched the hindsight-best fixed model, with a median regret ratio of 1.00 across the three sample sizes at the strongest tilt.
+The real-data results differ by dataset. At the strongest tilt, VC's median regret is about 1.00 to 1.04 on Airfoil, close to CV and IWCV. On Abalone, VC matches the hindsight-best degree-1 model.
 
-VC had lower median regret than CV, IWCV, and BIC in all nine Abalone cells. In the six shifted cells, the paired comparisons favored VC over CV and IWCV in all six. However, the best fixed degree is 1, consistent with a nearly linear relationship, so this setting naturally favors conservative selection.
+Power Plant gives a different result: CV's median regret is 1.22, 1.09, and 1.05 at n = 20, 40, and 80; VC's is 1.30, 1.30, and 1.18. VC is worse than CV in all six shifted Power Plant cells under the paired comparisons. These intervals are unadjusted.
 
-The synthetic experiments show the other side: no fixed degree works well across all scenarios. A low degree can be excellent when the relationship is simple and fail badly when the true function needs more complexity.
+At strong shift, CV and IWCV select median degrees 2, 3, and 3 on Power Plant, matching the hindsight-best fixed-degree pattern; VC selects 1, 1, and 2. This is descriptive evidence for this selected input, not a general explanation of VC behavior.
 
-# Slide 12 — Summary and Next Steps (≈50 sec)
-To summarize our pilot study, we found that IWCV did not consistently outperform ordinary CV, even when exact importance weights were available.
+# Slide 12 — Conclusions and Limitations (≈50 sec)
+Across 42 shifted comparison cells, IWCV beat CV twice, tied 36 times, and was worse four times. VC beat CV in 19 cells, tied in 17, and was worse in six; all six losses are from the Power Plant case.
 
-Across all 30 shifted cells, IWCV beat CV once, tied 27 times, and was worse twice. VC beat CV in 16 cells, tied in 14, and was never worse in these paired comparisons. These results are specific to our tested settings; they do not establish that VC is best in general.
+The results do not identify one universally best criterion. They suggest performance depends on the relationship, the selected input, sample size, and shift strength. The fixed-degree baseline also shows why a degree that works in one setting may fail in another.
 
-No single fixed complexity was safe across all settings, although hindsight BESTFIX sometimes beat every selection criterion.
+Our real-data runs are univariate, use constructed finite-pool shifts and exact pool-relative weights, and do not test all predictors. The paired comparisons are exploratory, with no multiplicity correction.
 
-Our limitations include one real dataset, polynomial models, exact rather than estimated importance weights, and no correction for multiple comparisons.
-
-Next, we would test estimated weights, shift-aware information criteria, other shift types and model families, and more real datasets.
-
-Our goal is an evidence-based guide to choosing model-selection criteria under covariate shift and small-sample conditions.
+Future work could estimate the importance weights, extend the design to multivariate models, and test additional shift types. We do not treat additional datasets alone as evidence unless they test a specific question.
 
 Thank you, and we welcome any questions.

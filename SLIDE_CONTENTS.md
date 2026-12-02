@@ -1,8 +1,8 @@
 # Slide Contents — Model Selection Under Covariate Shift
 
-**Course:** Predictive Learning from Data — midterm research project (group of three)
-**Format:** 12 minutes presentation + 3 minutes QA. Slides to Moodle before **10/26 23:59**. Presentation **10/27**.
-**Numbers** on these slides come from `RESULTS_AND_FINDINGS.md` (copied from the result CSVs). If a number changes there, change it here.
+**Course:** Predictive Learning from Data — final research project (group of three)
+**Format:** 12-minute presentation + 3-minute QA.
+**Numbers** on these slides come from `RESULTS_AND_FINDINGS.md` and the result CSVs. If a number changes there, change it here.
 
 ## How the slides map to the guideline
 
@@ -13,16 +13,16 @@
 | 3. Gap in the literature | 4–5 | 2:05 |
 | 4. Aim, question, hypotheses | 6 | 0:50 |
 | 5. Method and methodology (incl. resources, ethics) | 7–9 | 2:50 |
-| Preliminary (pilot) results *(extra; see note)* | 10–11 | 2:45 |
-| 6. Summary / proposed outcomes | 12 | 0:50 |
+| Results | 10–11 | 2:45 |
+| 6. Summary / conclusions | 12 | 0:50 |
 | **Total** | **12 slides** | **≈ 11:30** (30 s buffer) |
 
-> **If the instructor says results are not required**, compress slides 10–11 into one slide (use the cross-setting table) and give the saved time to slides 4–5 and 7–9.
+> Keep the conclusion scoped to the tested settings: three univariate real-data cases and four synthetic scenarios; do not present this as a multivariate benchmark.
 
 ## Before you build: checklist
 
 - [ ] Read in full before presenting: AWSRM (Chen & Yang 2019), Kouw & Loog (2018, ICPR), Sugiyama et al. (2007). Already checked: Cherkassky & Ma (2003) abstract, Sugiyama & Müller (2005) abstract, Kouw, Krijthe & Loog (arXiv 1710.06514, read). Items marked **[verify]** are still unconfirmed.
-- [ ] Figures to export (from your local result folders): `<out>/base/fig_regret_vs_shift.png`, `<out>/quintic/fig_regret_vs_shift.png`, `<out>/abalone_shell/fig_regret_vs_shift.png`, and one `fig_ess.png`.
+- [ ] Figures to export: `results_v4/base/fig_regret_vs_shift.png`, `results_v4/quintic/fig_regret_vs_shift.png`, and the real-data figures under `results_real/abalone_shell/`, `results_real/airfoil_frequency/`, and `results_real/powerplant_AT/`.
 - [ ] Use the same color for each criterion on every slide.
 - [ ] Keep each slide to ≤ 6 short bullets or one figure plus 2–3 bullets.
 - [ ] Rehearse with a timer; cut text, not time.
@@ -36,7 +36,7 @@
 **On the slide**
 - **Which Model-Selection Criterion Survives Covariate Shift?**
 - VC Penalization, AIC/BIC, and Cross-Validation on Small Samples
-- Names, course, date (10/27)
+- Names, course, final presentation date
 
 **Say**
 "Our project asks a simple question: when the data you deploy on differ from the data you trained on, can you still trust the way you picked your model?"
@@ -94,7 +94,7 @@
 **On the slide**
 - **Gap:** we found **no controlled comparison** placing VC penalization alongside AIC/BIC and CV/IWCV across **sample size** and **shift strength**
 - Shift-aware information-criterion variants exist; we do **not** test them (next step)
-- **Contribution:** a reproducible simulation benchmark plus a real-data check, with a **simple fixed-degree baseline** to test whether selecting adds value
+- **Contribution:** a reproducible simulation benchmark plus three single-input real-data case studies, with a **simple fixed-degree baseline** to test whether selecting adds value
 - *Literature search is ongoing; absence of results is not proof of absence.*
 
 **Say**
@@ -114,7 +114,7 @@
 - *Results are reported whichever way they go.*
 
 **Say**
-"The hypotheses are exploratory. They came out of our pilot phase, so treat them as framing rather than formal tests."
+"The hypotheses are exploratory rather than preregistered tests. We report the comparisons even when they do not support the original expectation."
 
 ---
 
@@ -155,18 +155,19 @@
 ## Slide 9 — Method 3: real data, resources, ethics *(0:50)*
 
 **On the slide**
-- **Real data:** UCI Abalone, N = 4,177; input = shell weight, target = rings
-- **Shift:** the data pool is reweighted toward larger shell weights (tilt λ ∈ {0, 0.5, 1.0}); labels stay real; weights exact relative to the pool
-- **Resources:** laptop, Python (numpy, pandas, matplotlib); public dataset; a few minutes of compute per setting; team of three
+- **Three univariate real-data cases:** Abalone (N = 4,177; shell weight → rings), Airfoil (N = 1,503; frequency → sound pressure level), Power Plant (N = 9,568; AT → PE)
+- **Shift:** each pool is reweighted toward larger values of its selected input (tilt λ ∈ {0, 0.5, 1.0}); labels stay real; weights are exact relative to that finite pool
+- **Scope:** one predictor per dataset, not a multivariate model; Airfoil frequency has 21 distinct values
+- **Resources:** laptop, Python (numpy, pandas, matplotlib); public data; team of three
 - **Ethics / safety:** public, non-personal measurement data; no human participants; no animals handled by us → no ethics approval needed
-- **Reproducibility:** scripts, fixed seed, all outputs saved as CSV
+- **Reproducibility:** scripts, fixed seed, all outputs saved as CSV; the Power Plant workbook's five sheets are shuffled copies of the same pool, so only one was used
 
 **Say**
-"For real data we use abalone measurements. We treat the dataset as a finite population and tilt it toward larger shell weights, so the labels are real and only the input distribution changes. Everything runs on a laptop and uses public data."
+"We use three public datasets as finite pools and tilt each toward larger values of one selected input. Labels remain unchanged and weights are exact relative to each pool. These are univariate real-data case studies, not full multivariate evaluations; the shifts are constructed rather than observed domain shifts."
 
 ---
 
-## Slide 10 — Pilot results 1: synthetic *(1:30)*
+## Slide 10 — Synthetic results *(1:30)*
 
 **On the slide** — median regret ratio at strong shift (δ = 1.0), n = 20 / 40 / 80
 
@@ -191,41 +192,39 @@
 
 ---
 
-## Slide 11 — Pilot results 2: real data and the baseline *(1:15)*
+## Slide 11 — Real-data comparison *(1:15)*
 
-**On the slide** — Abalone, median regret at λ = 1.0, n = 20 / 40 / 80
+**On the slide** — median regret at λ = 1.0; values for n = 20 / 40 / 80
 
-| Criterion | Regret |
-|---|---|
-| **VC** | 1.00 / 1.00 / 1.00 |
-| CV | 1.10 / 1.24 / 1.28 |
-| IWCV | 1.06 / 1.24 / 1.16 |
-| BIC (likelihood form) | 1.45 / 1.04 / 1.07 |
-| AIC (noise estimated) | 4.48 / 2.12 / 2.43 |
-| Best fixed degree (hindsight) | 1.00 / 1.00 / 1.00 |
+| Dataset (input → target) | VC | CV | IWCV | BESTFIX |
+|---|---|---|---|---|
+| Abalone (shell weight → rings) | 1.00 / 1.00 / 1.00 | 1.10 / 1.24 / 1.28 | 1.06 / 1.24 / 1.16 | 1.00 / 1.00 / 1.00 |
+| Airfoil (frequency → sound pressure) | 1.00 / 1.04 / 1.04 | 1.00 / 1.07 / 1.09 | 1.00 / 1.07 / 1.06 | 1.00 / 1.00 / 1.01 |
+| Power Plant (AT → PE) | 1.30 / 1.30 / 1.18 | 1.22 / 1.09 / 1.05 | 1.22 / 1.11 / 1.08 | 1.01 / 1.01 / 1.00 |
 
-- VC matched the hindsight-best fixed model and beat CV, IWCV, and BIC in **all 9 cells**; in the 6 shifted cells: VC vs. CV 6 / 0 / 0, VC vs. IWCV 6 / 0 / 0, IWCV vs. CV 0 / 6 / 0 (better / tie / worse)
-- **But** the best fixed degree is **1** (near-linear relation) — conservative criteria are favored here
-- **No fixed degree is safe:** degree 2 has regret 21–38 in the cubic scenario and 36 in quintic at n = 80
+- **VC vs. CV in the six shifted cells (better / tie / worse):** Abalone 6 / 0 / 0; Airfoil 3 / 3 / 0; Power Plant 0 / 0 / 6. Intervals are unadjusted.
+- Power Plant's hindsight-best degrees at n = 20 / 40 / 80 are 2 / 3 / 3; CV and IWCV choose the same median degrees, while VC chooses 1 / 1 / 2.
+- BESTFIX is a hindsight reference, not a practical selection method. All results are single-input, finite-pool experiments.
 
-**Visual:** abalone `fig_regret_vs_shift.png`.
+**Visual:** use the table as the main visual; keep individual `fig_regret_vs_shift.png` plots in the backup slides or appendix.
 
 **Say**
-"On real data, VC essentially matched the best fixed model. We should be careful: the abalone relation is nearly linear, so a conservative criterion has an easy job. The synthetic scenarios show the other side: when more complexity is needed, a low fixed degree fails badly, and the criteria act as insurance."
+"The real-data results are not uniform. VC matches the simple Abalone case and is close to CV on Airfoil, but loses to CV in all six shifted Power Plant cells. For Power Plant, the selected CV degrees match the hindsight-best degree pattern, while VC tends to choose lower degrees. These are exploratory univariate results, not evidence that one criterion wins in general."
 
 ---
 
-## Slide 12 — Summary and proposed outcomes *(0:50)*
+## Slide 12 — Conclusions and limitations *(0:50)*
 
 **On the slide**
-- **What we found (pilot, 30 shifted cells over 5 settings):** IWCV with exact weights did not reliably beat CV (1 / 27 / 2); VC was never significantly worse than CV and often better (16 / 14 / 0), without noise information; no fixed complexity is safe across settings
-- **Limits:** one synthetic family, one real dataset, polynomial models, exact weights, no multiplicity correction
-- **Next steps:** estimated weights; shift-aware information criteria; other shift types; other model families (kNN, SVM); more real datasets; practical guidance on when each criterion pays off
-- **Proposed outcome:** an evidence-based guide for choosing a selection criterion under covariate shift with small samples
+- **IWCV vs. CV across 42 shifted cells:** 2 better / 36 ties / 4 worse
+- **VC vs. CV across 42 shifted cells:** 19 better / 17 ties / 6 worse; all six losses are in Power Plant
+- **Conclusion:** criterion performance depends on the relationship and shift; these results do not establish a universal winner
+- **Limits:** four synthetic scenarios; three selected univariate real-data cases; finite-pool tilts and exact weights; no multiplicity correction
+- **Future work:** estimated weights, multivariate models, shift-aware information criteria, and additional shift types
 - Questions?
 
 **Say**
-"In short: conservatism helps under shift when the truth is simple or the sample is small, importance weighting did not pay off here, and no single fixed model is safe. These are pilot results from a controlled design, so the next steps are about testing how far they generalize."
+"In short, importance weighting rarely changed results relative to ordinary cross-validation here, and VC's performance depended on the dataset: it did well on Abalone and Airfoil but not Power Plant. Because our real-data checks use one input at a time and constructed finite-pool shifts, we do not claim a universal recommendation."
 
 ---
 
@@ -248,15 +247,15 @@
 | 0.5 | 0.80 | 0.79 | 0.79 |
 | 1.0 | 0.49 | 0.45 | 0.42 |
 
-(Synthetic. Abalone is 0.49 / 0.46 / 0.43 at λ = 1.0.)
+(Synthetic. At λ = 1.0, Abalone is 0.49 / 0.46 / 0.43, Airfoil is 0.50 / 0.47 / 0.43, and Power Plant is 0.50 / 0.45 / 0.43.)
 
 ## Backup C — Win / tie / loss by setting (shifted cells; A better / tie / A worse)
 
-| Comparison | base | cubic | noisy | quintic | **Synthetic (24 cells)** | abalone (6 cells) | **All (30 cells)** |
-|---|---|---|---|---|---|---|---|
-| IWCV vs CV | 0/6/0 | 0/4/2 | 1/5/0 | 0/6/0 | **1/21/2** | 0/6/0 | **1/27/2** |
-| VC vs CV | 0/6/0 | 1/5/0 | 3/3/0 | 6/0/0 | **10/14/0** | 6/0/0 | **16/14/0** |
-| VC vs IWCV | 0/4/2 | 3/3/0 | 0/6/0 | 6/0/0 | **9/13/2** | 6/0/0 | **15/13/2** |
+| Comparison | base | cubic | noisy | quintic | **Synthetic (24 cells)** | abalone | airfoil | power plant | **All (42 cells)** |
+|---|---|---|---|---|---|---|---|---|---|
+| IWCV vs CV | 0/6/0 | 0/4/2 | 1/5/0 | 0/6/0 | **1/21/2** | 0/6/0 | 1/5/0 | 0/4/2 | **2/36/4** |
+| VC vs CV | 0/6/0 | 1/5/0 | 3/3/0 | 6/0/0 | **10/14/0** | 6/0/0 | 3/3/0 | 0/0/6 | **19/17/6** |
+| VC vs IWCV | 0/4/2 | 3/3/0 | 0/6/0 | 6/0/0 | **9/13/2** | 6/0/0 | 1/5/0 | 0/0/6 | **16/18/8** |
 
 "Better/worse" means the 95% paired bootstrap interval excludes 1. Cells are not independent; no multiplicity correction.
 
@@ -276,8 +275,10 @@
 - Target functions, noise levels, Gaussian shifts, and exact weights are our design choices
 - Best-fixed-degree baseline is optimistic (hindsight)
 - Known-noise AIC/BIC have information the others lack
-- Real data: one dataset, one input, near-linear relation, finite-pool weights, noise floor included in the ratio
-- Medians and intervals without multiplicity correction; 30 comparison cells are not independent
+- Real data: three selected one-input case studies, not multivariate modeling; finite-pool weights; noise floor included in the ratio; Airfoil frequency has 21 unique values
+- The Airfoil and Power Plant predictors were chosen after inspecting diagnostics; these are exploratory, not preregistered feature comparisons
+- Power Plant's five workbook sheets are the same rows in different orders; only one sheet was used
+- Medians and intervals without multiplicity correction; 42 comparison cells are not independent
 - No mechanism tested for why VC wins
 
 ## Backup F — The two scenarios not shown on slide 10 (median regret at δ = 1.0, n = 20 / 40 / 80)
@@ -307,6 +308,8 @@
 - Hastie, T., Tibshirani, R. & Friedman, J. (2001). *The Elements of Statistical Learning*. — via Cherkassky & Ma
 - Course: Cherkassky, Lecture Set 4 (slide 35: practical VC bound; slides 52–53: AIC/BIC forms) — read
 - Data: UCI Machine Learning Repository, Abalone (N = 4,177).
+- Data: UCI Machine Learning Repository, Airfoil Self-Noise (N = 1,503); selected input frequency, target sound pressure level.
+- Data: UCI Machine Learning Repository, Combined Cycle Power Plant (N = 9,568); selected input AT, target PE. The five workbook sheets are shuffled copies of the same observations.
 - Context only (not independently checked): Zhou et al., Domain generalization: a survey (TPAMI 2022); Yu et al., A survey on evaluation of OOD generalization (2024)
 
 ---
@@ -334,8 +337,8 @@
 7. **Did you correct for multiple comparisons?**
    No. We read patterns across cells, not single intervals, and we say so as a limitation.
 
-8. **Why does VC win on abalone?**
-   The relation is nearly linear, so a conservative criterion has an easy job. We did not test a mechanism.
+8. **Why do the real-data results differ?**
+   Abalone is near-linear, while Power Plant AT has a more complex relationship; CV/IWCV select higher degrees there. This is a descriptive pattern, not a tested mechanism.
 
 9. **Is the real-data shift realistic?**
    It is constructed: we tilt a finite pool toward larger inputs. Labels are real; weights are exact relative to the pool, not to any real-world population.
@@ -346,11 +349,10 @@
 11. **What is AWSRM?**
     A 2019 method for *training* under covariate shift with adaptive weights. It does not compare model-selection criteria. *(Read it before the talk.)*
 
-12. **What would you do with more time?**
-    Estimated weights, other shift types, kNN and SVM, more and multivariate real datasets, and analysis of means as well as medians.
-
-13. **Why only one real dataset?**
-    Time. We also examined UCI Concrete and rejected it: discrete clumped ages and a noisy relationship make the tilt unrepresentative.
+12. **Why only one input per real dataset?**
+    The study is intentionally univariate so polynomial degree and VC complexity stay explicit. Using all features would change the model class and complexity calculation; this project does not claim multivariate results.
+13. **What would you do with more time?**
+    Estimate weights, test more shift types, extend to multivariate models, and check additional datasets only when they test a specific hypothesis.
 
 14. **Does the project need ethics approval?**
     No. The data are public, non-personal measurements; no human participants.
@@ -372,5 +374,5 @@
 
 **Terminology (use the same words on every slide):** *regret ratio* (the literature review says "Error Ratio") and *hit rate* (the review says "Selection Frequency").
 
-20. **Why do the slides show only base and quintic?**
+20. **Why do the synthetic slides show only base and quintic?**
     They are the two ends of the range: a misspecified family where a simple model wins, and a complex truth where selection matters. All four scenarios are in the totals, and cubic and noisy are in Backup F.
