@@ -1,186 +1,249 @@
 # Presenter notes — final project
 
-This script supports the final 12-slide outline. Aim for about 11 minutes 30 seconds, leaving roughly 30 seconds of buffer within the 12-minute slot.
+This script goes with the 12-slide plan in `SLIDE_CONTENTS.md`. It runs about **11 minutes**, which leaves roughly a minute of buffer in the 12-minute slot. At a normal pace (about 140 words a minute) each slide's script fits its time; if you run long, cut the sentences marked *(optional)*.
 
-**Check before presenting:** Keep the counts scoped to their comparison set. The 24 shifted synthetic cells give VC-vs-CV = **10/14/0**; all 42 shifted cells across the synthetic and three real-data cases give **19/17/6** (better / tie / worse). The six losses are all in the Power Plant case. The paired intervals are unadjusted and exploratory.
+**Updated 2026-12-08** to match the final report. The story changed since the midterm. Say "VC wins, but not because of shift", never "VC is robust to shift".
 
-**Literature check:** Verify the items marked **R** in `RESULTS_AND_FINDINGS.md` before relying on detailed claims about those papers; the venue/year for Kouw, Krijthe & Loog is still unconfirmed in the project notes.
+**Suggested split (change as you like):**
 
-# Slide 1 — Title (≈20 sec)
+| Speaker | Slides | Time |
+|---|---|---|
+| Speaker 1 | 1–5 (problem, criteria, literature, hypotheses) | ≈ 3:55 |
+| Speaker 2 | 6–8 (design, real data, metrics) | ≈ 2:40 |
+| Speaker 3 | 9–12 (results, conclusions) | ≈ 4:30 |
 
-Good morning everyone.
+**Numbers to get exactly right:**
 
-Our project is called **"Which Model-Selection Criterion Survives Covariate Shift?"**
+- IWCV vs CV, 42 shifted conditions: **2 better, 36 inconclusive, 4 worse**
+- IWCV's 90th-percentile regret is higher in **32 of 42**
+- VC vs CV: shifted **19 / 17 / 6**; no shift **12 / 7 / 2**
+- Effective sample size at strong shift: **42–51%** of n
+- All of VC's six shifted losses to CV are in **Power Plant**
 
-In machine learning, we often spend a lot of effort selecting a model before deployment. However, the data distribution we encounter after deployment may not be the same as the one used during training.
-
-This leads to our main question:
-
-**When the training and testing distributions differ, can we still trust the criterion that selected our model?**
-
-Today, we will compare several common model-selection criteria and investigate how they behave under covariate shift, especially when only a small amount of training data is available.
-
----
-
-# Slide 2 — The Problem (≈1 min)
-
-First, let us understand the problem.
-
-Imagine a model is trained using data collected from one population, but after deployment it is applied to a different population.
-
-For example, a healthcare model may be trained using mostly younger patients, but later be used on an older population.
-
-In this situation, the distribution of the inputs changes, while the relationship between inputs and outputs remains the same.
-
-This phenomenon is known as **covariate shift**.
-
-The challenge is that many popular model-selection methods assume that training and testing data come from the same distribution.
-
-When that assumption no longer holds, the model selected during training may not perform well on the target data.
-
-Therefore, we ask:
-
-**Which model-selection criterion remains reliable when covariate shift occurs?**
+**Literature check:** read Sugiyama et al. (2007), Kouw & Loog (2018), and Shimodaira (2000) before the talk. Don't describe any paper in more detail than you have read.
 
 ---
 
-# Slide 3 — The Criteria We Compare (≈50 sec)
+# Slide 1 — Title (≈ 20 s)
 
-To answer this question, we compare five commonly used model-selection criteria.
+Good morning, everyone. Our project is called **"Which Model-Selection Criterion Survives Covariate Shift?"**
 
-The first two are **AIC** and **BIC**.
-
-These methods balance training error and model complexity using penalty terms.
-
-Next, we consider **Cross-Validation**, or CV, which estimates performance using held-out validation data.
-
-We also include **Importance-Weighted Cross-Validation**, or IWCV.
-
-Unlike ordinary CV, IWCV explicitly accounts for covariate shift through importance weights.
-
-Finally, we evaluate **VC penalization**, which is derived from statistical learning theory and controls model complexity using a VC-based bound.
-
-An important observation is that among these methods, **IWCV is the only one specifically designed to address covariate shift**.
-
-The others do not directly incorporate information about the distribution shift.
-
----
-# Slide 4 — What Is Already Known (≈1 min 15 sec)
-
-We reviewed several studies related to model selection under covariate shift.
-
-First, Cherkassky and Ma compared AIC, BIC, and SRM under the standard i.i.d. setting, and found that SRM was comparable to BIC and generally better than AIC in the settings they studied.
-
-Next, Sugiyama and Müller introduced importance-weighted risk estimation for model selection under covariate shift.
-
-Later, Sugiyama and colleagues proposed IWCV, which provides an unbiased estimate of target risk when the importance weights are correct.
-
-However, Kouw and Loog point out an important limitation: large or variable importance weights can lead to high variance and unstable model-selection results, especially with small samples.
-
-Finally, Chen and Yang proposed AWSRM, which adapts structural risk minimization to covariate shift. However, their work focuses on model training rather than comparing model-selection criteria.
-
-Overall, the work we reviewed focuses on shift-aware estimation or learning under covariate shift. This is a summary of our literature search, not a claim that no related work exists.
-
----
-# Slide 5 — The Gap and Our Contribution (≈50 sec)
-
-Based on our literature review, most existing studies focus on either shift-aware estimation or learning under covariate shift.
-
-In our search, we found no controlled comparison of AIC, BIC, VC or SRM, CV, and IWCV across different sample sizes and shift strengths.
-
-This is the research gap we aim to address.
-
-Our contribution is not a new algorithm.
-
-Instead, we build a controlled simulation benchmark and include three real-data univariate case studies: Abalone, Airfoil Self-Noise, and Combined Cycle Power Plant.
-
-We also include a simple fixed-degree baseline to evaluate whether model selection actually provides additional value. Shift-aware information-criterion variants exist, but we did not test them.
-
-Together, this allows us to systematically study when each criterion works well and when it may fail.
+The question is simple: when the data a model meets after deployment differ from the data it was trained on, can we still trust the method we used to choose that model?
 
 ---
 
-# Slide 6 — Aim, Research Question, and Hypotheses (≈50 sec)
+# Slide 2 — The problem (≈ 1 min)
 
-Based on this gap, we define our research objective.
+Models are usually trained on one population and then used on another. A model that predicts a power plant's output from temperature might be fitted on a year of mixed weather and then used through a hot summer.
 
-Our aim is to compare how well different model-selection criteria choose polynomial model complexity under covariate shift.
+When the distribution of the inputs changes but the relationship between input and output stays the same, this is called **covariate shift**.
 
-This leads to our research question:
+Covariate shift doesn't change the best possible model. What it changes is **which mistakes matter**. Regions that were rare in training become common at deployment, and a flexible model can behave very badly there. You can see it on the slide: the high-degree curves fly off exactly where the shifted data now sits.
 
-**How do training-set size and shift strength affect the ability of each criterion to select models with low target-distribution error?**
+Choosing model complexity from a small sample is already hard. So our question is: **which selection criterion still picks a good model when the inputs shift?**
 
-We also formulate three exploratory hypotheses.
+---
 
-First, we expect that IWCV may have only limited advantages over ordinary CV when the sample size is small.
+# Slide 3 — The criteria we compare (≈ 45 s)
 
-Second, we expect that more conservative approaches, such as VC penalization or BIC, may be more robust under distribution shift.
+We compare four families of criteria.
 
-Third, we do not expect any single fixed model complexity to perform well across all scenarios.
+**AIC and BIC**, and the small-sample correction AICc, add a penalty for the number of parameters to the training error.
 
-These hypotheses serve as motivation for the experiments, and we report the results regardless of whether the hypotheses are supported.
+**VC penalization** comes from statistical learning theory. It multiplies the training error by a factor that grows with model complexity relative to the sample size.
 
-With that, I will now move on to our experimental design.
+**Cross-validation** estimates error on held-out training data.
 
-# Slide 7 — Experimental Design (≈1 min)
-To keep the study controlled, training inputs are drawn from a standard Gaussian distribution, while test inputs are drawn from a Gaussian distribution shifted by δ.
+**Importance-weighted cross-validation**, or IWCV, reweights each held-out error by how much more likely that point is under the target distribution.
 
-We use δ values of 0, 0.5, and 1.0, where 0 is the no-shift control and 1.0 is the strongest shift.
+Only IWCV is designed for shift. It is unbiased when the weights are correct, and we gave it the *exact* weights, so it gets its best possible chance.
 
-For model selection, we use polynomial regression with candidate degrees from 1 to 10. We evaluate sample sizes of 20, 40, and 80, with 300 repetitions per condition.
+---
 
-The four target scenarios are a misspecified sine-based function, a well-specified cubic, a noisier version of the sine-based function, and a quintic that requires greater model complexity.
+# Slide 4 — What is known, and the gap (≈ 1 min)
 
-Because both input distributions are known, we can compute the importance weights exactly. This lets us isolate the effect of shift strength, sample size, noise, and model complexity.
+There are three strands of related work.
 
-# Slide 8 — Criteria and Metrics (≈1 min)
+First, on ordinary data with no shift, Cherkassky and Ma found that VC-based selection did better than AIC and about as well as BIC.
 
-In this study, we compare five model-selection criteria: AIC, BIC, VC penalization, CV, and IWCV.
+Second, for covariate shift, Shimodaira showed that weighting by the density ratio corrects estimation, and Sugiyama and colleagues built on this to propose importance-weighted cross-validation.
 
-Our primary evaluation metric is the regret ratio, which is the test MSE of the selected model divided by the test MSE of the best candidate model.
+Third, Kouw and Loog showed that importance weights increase the variance of these estimates, which matters most when samples are small.
 
-A regret ratio of one is optimal, so values closer to one indicate better model selection.
+What we did not find is a controlled comparison that puts VC, AIC and BIC, CV, and IWCV side by side across **sample size** and **shift strength**. We are not claiming the field is empty, only that our search found no such study.
 
-We report median regret ratios instead of means because a few high-degree polynomials can produce extremely large errors under covariate shift.
+That is our contribution: a controlled benchmark with a no-shift control in every setting, plus three real-data case studies.
 
-We also report paired bootstrap 95% confidence intervals and track the effective sample size of the importance weights.
+---
 
-Finally, we include BESTFIX, the best single fixed degree chosen in hindsight. It is an optimistic reference rather than a deployable competitor, and it helps us see whether any one degree is safe across the different settings.
+# Slide 5 — Aim, question, hypotheses (≈ 50 s)
 
-# Slide 9 — Real Data, Resources, and Ethics (≈50 sec)
-Besides the synthetic study, we use three public datasets as finite pools: Abalone, Airfoil Self-Noise, and Combined Cycle Power Plant.
+Our aim is to compare how well these criteria choose polynomial complexity under covariate shift with small samples.
 
-For consistency with our univariate polynomial design, each real-data run uses one selected input: shell weight for Abalone, frequency for Airfoil, and ambient temperature for Power Plant.
+The research question: **how do training size and shift strength affect each criterion's ability to choose a model with low error on the target distribution?**
 
-We create covariate shift by tilting each pool toward larger values of its selected input while keeping the recorded labels unchanged. The weights are exact relative to each finite pool, not to a real-world target population. These are univariate case studies, not multivariate evaluations.
+We had three exploratory hypotheses, formulated during the project and not pre-registered.
 
-The experiments use Python on a standard laptop and public datasets. The Power Plant workbook contains five shuffled copies of the same observations; we use one copy only.
+**H1:** IWCV has limited advantage over CV when samples are small.
 
-The datasets contain non-personal measurements and we did not handle any animals, so ethics approval was not required for this project.
+**H2:** conservative penalties like VC and BIC lose less than CV under shift when the model family is misspecified.
 
-For reproducibility, we use fixed seeds and save the outputs as CSV files.
+**H3:** no single fixed degree works in every setting.
 
-# Slide 10 — Synthetic Results (≈1 min 30 sec)
-At strong shift in the base scenario, every selection method has substantial regret, and the hindsight-best fixed degree does better than the criteria.
+We'll come back to each one at the end and tell you which held up and which did not.
 
-In the quintic scenario, where greater complexity is needed, low fixed degrees fail badly as the sample grows; at n = 80, degrees 1 to 3 have regret above 20. The hindsight-best fixed degree is not a fair practical competitor, because its choice uses the test results.
+---
 
-Across the 24 shifted synthetic cells, IWCV with exact weights beat CV once, tied 21 times, and was worse twice. VC beat CV in 10 cells, tied in 14, and was never worse. These are paired-bootstrap comparisons without a multiple-comparison correction, so we describe the pattern rather than claim a universal winner.
+# Slide 6 — Design: synthetic study (≈ 50 s)
 
-# Slide 11 — Real-Data Results (≈1 min 15 sec)
-The real-data results differ by dataset. At the strongest tilt, VC's median regret is about 1.00 to 1.04 on Airfoil, close to CV and IWCV. On Abalone, VC matches the hindsight-best degree-1 model.
+In the synthetic study, training inputs come from a standard normal, and target inputs come from a normal shifted by δ: zero, which is our no-shift control, then 0.5, then 1.
 
-Power Plant gives a different result: CV's median regret is 1.22, 1.09, and 1.05 at n = 20, 40, and 80; VC's is 1.30, 1.30, and 1.18. VC is worse than CV in all six shifted Power Plant cells under the paired comparisons. These intervals are unadjusted.
+The candidate models are polynomials of degree 1 to 10. Training sizes are 20, 40, and 80 points, with 300 repetitions per condition.
 
-At strong shift, CV and IWCV select median degrees 2, 3, and 3 on Power Plant, matching the hindsight-best fixed-degree pattern; VC selects 1, 1, and 2. This is descriptive evidence for this selected input, not a general explanation of VC behavior.
+We use four regression functions. **Base** is a sine plus a line, which no polynomial represents exactly. **Noisy** is the same function with double the noise. **Cubic** and **Quintic** are true polynomials of degree 3 and 5. *(optional)* Quintic is there so that a criterion biased toward simple models can't look good by default.
 
-# Slide 12 — Conclusions and Limitations (≈50 sec)
-Across 42 shifted comparison cells, IWCV beat CV twice, tied 36 times, and was worse four times. VC beat CV in 19 cells, tied in 17, and was worse in six; all six losses are from the Power Plant case.
+Because we know both distributions, the importance weights are exact.
 
-The results do not identify one universally best criterion. They suggest performance depends on the relationship, the selected input, sample size, and shift strength. The fixed-degree baseline also shows why a degree that works in one setting may fail in another.
+---
 
-Our real-data runs are univariate, use constructed finite-pool shifts and exact pool-relative weights, and do not test all predictors. The paired comparisons are exploratory, with no multiplicity correction.
+# Slide 7 — Design: real data, resources, ethics (≈ 55 s)
 
-Future work could estimate the importance weights, extend the design to multivariate models, and test additional shift types. We do not treat additional datasets alone as evidence unless they test a specific question.
+We also use three public UCI datasets, each with one input: shell weight to predict abalone rings, frequency to predict airfoil noise, and temperature to predict power-plant output.
 
-Thank you, and we welcome any questions.
+We treat each dataset as a finite pool and create the shift by tilting the pool toward larger input values. The labels are real and unchanged. The weights are exact relative to the pool, not to any real-world population, and we say that clearly.
+
+That gives seven settings with nine conditions each: **63 conditions**, 42 of them shifted.
+
+Everything ran in Python on a laptop. The data are public, non-personal measurements with no human participants, so no ethics approval was needed. All outputs are saved, and the report's figures and tables are generated directly from them.
+
+---
+
+# Slide 8 — How we score a criterion (≈ 55 s)
+
+Our main measure is the **regret ratio**. For each training sample, we divide the target error of the degree the criterion chose by the target error of the best of the ten degrees on that same sample. One means a perfect choice.
+
+We report the **median** over 300 repetitions, because a high-degree polynomial occasionally produces a huge error that would dominate a mean. A median can hide exactly those failures, though, so we also report the **90th percentile**.
+
+To compare two criteria, we use **paired bootstrap intervals**: each comparison comes out *better*, *worse*, or *inconclusive*. They are not corrected for multiple comparisons, so we read them as patterns.
+
+Finally, **BESTFIX** is the best fixed degree chosen *in hindsight*. It's a reference point, not a method you could use.
+
+---
+
+# Slide 9 — Result 1: shift raises regret for every criterion (≈ 55 s)
+
+First result: shift hurts everyone.
+
+With no shift, VC and CV are almost always within a factor of 1.8 of the best degree. Under strong shift, in Base with 20 points, CV's regret rises from 1.5 to 4.6. In Noisy it goes from 1.3 to 2.1. The exception is Cubic, where the true model is in the candidate set and everything stays at 1.
+
+Shift also widens the gap to the hindsight reference. In Base and Noisy, simply fixing the degree at 1 or 2 beats every criterion. But the same fixed degree 2 gives regret of **21 to 38** in Cubic.
+
+So there is no safe fixed degree, which supports **H3**. Selecting from data is still necessary, and the question is which criterion to trust.
+
+---
+
+# Slide 10 — Result 2: exact weights don't rescue CV (≈ 1 min 5 s)
+
+Second result: IWCV, even with exact weights, rarely changes the outcome.
+
+Across the 42 shifted conditions, IWCV was better than CV in 2, worse in 4, and inconclusive in 36.
+
+The difference shows up in the **tail**. In 32 of the 42 conditions, IWCV's 90th-percentile regret is higher than CV's. Look at Cubic with 80 points under strong shift: both medians are about 1, but the 90th percentile is about 21 for CV and over **1,200** for IWCV. IWCV picks degree 6 or higher in 19% of runs, CV in 9%, VC never.
+
+Why? Under strong shift the weights keep only 42 to 51% of the sample. The largest weights sit on the largest inputs, which is exactly where high-degree fits diverge. A handful of points decide the score, and sometimes they make a wildly extrapolating model look best.
+
+So **H1 is supported**: weighting makes the estimate unbiased, but at these sample sizes it mostly adds variance.
+
+---
+
+# Slide 11 — Result 3: VC wins, but not because of shift (≈ 1 min 30 s)
+
+Third result, and the one that changed our interpretation.
+
+VC was the criterion most often preferred. Under shift it beat CV in 19 of 42 conditions and lost in 6. But look at the no-shift control: **without any shift, VC already beats CV in 12 of 21 conditions.** In Base, the misspecified setting our hypothesis focused on, VC shows no gain at all. So **H2 is only partly supported, and not for the reason we stated.** VC's edge is not robustness to shift. It is better complexity control with small samples, which carries over under shift.
+
+The mechanism is the shape of the VC penalty. With 20 points it multiplies the error by about 2.75 for a straight line and by about 43 for degree 10. So VC almost never picks an extrapolating degree. In Quintic with 80 points, all three criteria have median degree 5, yet the regrets are 1.15, 1.83, and 2.67. CV and IWCV put about a quarter of their choices on degree 6 or higher, and VC almost none.
+
+The same steep penalty explains VC's failure. Power Plant needs degree 2 or 3, but VC picks a straight line in nearly half the runs, so it loses all six shifted comparisons to CV.
+
+---
+
+# Slide 12 — Conclusions and limitations (≈ 1 min)
+
+To sum up.
+
+**H1 holds:** importance weighting rarely changes the median and makes the worst cases worse.
+
+**H2 only partly:** VC is the strongest criterion overall, but because of its built-in preference for simplicity, not because it handles shift. That same preference makes it underfit when the target needs moderate complexity.
+
+**H3 holds:** the best fixed degree ranges from 1 to 5, and none is safe.
+
+So our answer to the title question is that **it depends on whether a criterion's preference for simplicity matches the complexity the target region requires.** In practice: check the effective sample size before trusting IWCV, and report tail errors, not just medians.
+
+Our limits: exact weights, Gaussian and tilt shifts, one input per real dataset, polynomial models only, and uncorrected intervals. Next steps are estimated weights, flattened weights, weighted fitting, and multivariate models.
+
+Thank you. We're happy to take questions.
+
+---
+
+# QA PREP (3 minutes: keep answers to about 30 seconds)
+
+**About the findings**
+
+1. **If VC already wins without shift, is your title question still meaningful?**
+   Yes. The question was which criterion to trust under shift, and the answer is "the one whose complexity control suits the target", not "the one designed for shift". The no-shift control is what let us see that. Without it we would have credited VC with shift robustness it does not have.
+
+2. **IWCV is unbiased. Why would it do worse?**
+   Unbiased means right on average, but selection takes the minimum over ten noisy scores. With an effective sample of about half of n, and with the biggest weights on exactly the points where high-degree fits explode, the noise occasionally makes a bad model look best. That shows up in the tail, not the median.
+
+3. **Is "32 of 42" significant?**
+   We didn't compute intervals for the 90th percentile; that comparison is descriptive. The pattern is consistent, and the individual cases are large (about 21 vs 1,228 in Cubic), but we don't claim formal significance.
+
+4. **So should practitioners just use VC?**
+   Not blindly. VC is a reasonable default when extrapolation is costly and samples are small, but Power Plant shows it underfits when moderate complexity is needed. Check it against a little target-like data if you can.
+
+5. **Why does VC lose on Power Plant?**
+   The relationship needs degree 2 or 3. VC's penalty at small n pushes it toward degree 1, which it picks in 47% of runs at n = 80 even though degree 1 was never the best there.
+
+6. **Isn't BIC also conservative? Why doesn't it do as well?**
+   BIC with the noise estimated from the same small sample beat CV in only 10 of 42 shifted conditions and lost in 15. With the *true* noise variance, BIC ties VC in most synthetic conditions, but that information isn't available in practice. Being conservative is not enough; the shape of the penalty matters.
+
+**About the design**
+
+7. **Why exact weights? Isn't that unrealistic?**
+   It's deliberately the best case for IWCV. If it doesn't help with perfect weights, estimated weights, which add error, are unlikely to rescue it. Testing estimated weights is our first next step.
+
+8. **Why polynomials only?**
+   Complexity is explicit (the VC dimension is degree + 1), the data-generating process is known, and thousands of repetitions are cheap. That isolates the effect of the criterion. Extending to other model families is future work.
+
+9. **Why medians, not means?**
+   High-degree polynomials occasionally produce errors thousands of times larger than usual, so a mean would be decided by a few runs. Because medians can hide failures, we also report the 90th percentile.
+
+10. **Did you correct for multiple comparisons?**
+    No. The intervals are per-condition and the conditions share functions and datasets. We read patterns across many conditions rather than single intervals, and we say so in the limitations.
+
+11. **Is the real-data shift realistic?**
+    It's constructed: we tilt a finite pool toward larger inputs. The labels are real, and the weights are exact relative to that pool only. It tests the criteria on real input–output relationships, not on a naturally occurring shift.
+
+12. **Why one input per real dataset?**
+    To keep polynomial degree and VC complexity explicit, the same as in the synthetic study. Using every feature would change the model class. We don't claim multivariate results.
+
+13. **Isn't BESTFIX unfair?**
+    Yes, it uses hindsight, which is why it's a reference and not a competitor. Its job is to show that no single degree is safe.
+
+**About the literature**
+
+14. **How is this different from Cherkassky & Ma (2003)?**
+    They compared VC, AIC, and BIC on data without shift. We add covariate shift, CV and IWCV, small samples, a no-shift control, and the selected-degree analysis.
+
+15. **What about AWSRM, domain generalization, or DRO?**
+    Those methods are about *training* robust models under shift. We study *choosing* model complexity under shift. Even a robust learner needs complexity and hyperparameters chosen, so the two problems complement each other. *(We didn't review AWSRM in detail, so don't go further than this.)*
+
+16. **Why not shift-aware information criteria?**
+    They exist (Shimodaira 2000; Sugiyama & Müller 2005) and are a natural next step. We kept to the classical criteria that practitioners actually use by default.
+
+17. **Does the project need ethics approval?**
+    No. Public, non-personal measurement data, no human participants.
+
+**One-sentence defense if relevance is challenged:**
+"Even the most robust learner still needs someone to choose its complexity, and we show that under small-sample shift the usual fix, importance weighting, mostly adds risk, while what actually helps is a complexity penalty that matches the problem."
