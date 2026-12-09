@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editor / Office temp files
+*~
+~$*
+.~lock.*
+.DS_Store
+Thumbs.db
+
+# Local-only backups (not for the repository)
+final_report/backup_10pt/

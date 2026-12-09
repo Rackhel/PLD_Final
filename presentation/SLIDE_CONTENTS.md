@@ -48,7 +48,7 @@ H2 is now reported as *partly supported, stated reason not supported*. AWSRM (Ch
 
 - **Which Model-Selection Criterion Survives Covariate Shift?**
 - Small-sample polynomial degree selection with AIC, BIC, VC penalization, CV, and IWCV
-- Rackhel Fernando · Chen, Yung Yan · Chen, Kuan Chan
+- Rackhel Fernando · Chen, Yung Yan · Chen, Guan Jun
 - Predictive Learning from Data, final presentation, [date]
 
 ---

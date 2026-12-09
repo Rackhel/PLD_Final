@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the final report (Word .docx) in a two-column research-paper layout.
+"""Build the final report (Word .docx) in a single-column layout, 12 pt minimum font size.
 
 Needs python-docx. Tables 3 and 4 are filled from the result CSVs, so they always match
 the saved results. Run from the project folder after make_figures.py:
@@ -10,16 +10,15 @@ import re
 import numpy as np
 import pandas as pd
 from docx import Document
-from docx.enum.section import WD_SECTION
 from docx.enum.table import WD_TABLE_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT, WD_BREAK
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
 from docx.oxml import parse_xml, OxmlElement
 from docx.oxml.ns import nsdecls, qn
 from docx.shared import Pt, Inches, RGBColor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIG = os.path.join(ROOT, "final_report", "figures")
-OUTFILE = os.path.join(ROOT, "final_report", "Final_Report_Model_Selection_Under_Covariate_Shift.docx")
+OUTFILE = os.environ.get("REPORT_OUT") or os.path.join(ROOT, "final_report", "Final_Report_Model_Selection_Under_Covariate_Shift.docx")
 
 SETS = {
     "Base": "results_v4/base", "Cubic": "results_v4/cubic", "Noisy": "results_v4/noisy",
@@ -27,10 +26,11 @@ SETS = {
     "Airfoil": "results_real/airfoil_frequency", "Power Plant": "results_real/powerplant_AT",
 }
 FONT = "Times New Roman"
-BODY = 10
-PAGE_W, MARGIN_LR, GAP = 8.5, 0.8125, 0.3125
+BODY = 12          # course rule: minimum font size 12 for all text
+PAGE_W, MARGIN_LR = 8.5, 1.0
 TEXT_W = PAGE_W - 2 * MARGIN_LR
-COL_W = (TEXT_W - GAP) / 2
+COL_W = TEXT_W     # single column
+FIG_W = 4.6        # width for the smaller figures
 
 doc = Document()
 
@@ -42,7 +42,7 @@ st.element.rPr.rFonts.set(qn("w:eastAsia"), FONT)
 pf = st.paragraph_format
 pf.space_before = Pt(0)
 pf.space_after = Pt(0)
-pf.line_spacing = 1.0
+pf.line_spacing = 1.15
 pf.first_line_indent = Inches(0.17)
 pf.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
 
@@ -73,8 +73,8 @@ def style_heading(name, size, before, after, italic=False):
     p.line_spacing = 1.0
 
 
-style_heading("Heading 1", 12, 10, 5)
-style_heading("Heading 2", 10.5, 7, 3)
+style_heading("Heading 1", 14, 14, 6)
+style_heading("Heading 2", 13, 10, 4)
 
 sec = doc.sections[0]
 sec.page_width, sec.page_height = Inches(8.5), Inches(11)
@@ -90,14 +90,6 @@ def set_cols(section, num):
         cols = OxmlElement("w:cols")
         sp.append(cols)
     cols.set(qn("w:num"), str(num))
-    cols.set(qn("w:space"), str(int(GAP * 1440)))
-
-
-def new_section(num_cols):
-    s = doc.add_section(WD_SECTION.CONTINUOUS)
-    set_cols(s, num_cols)
-    return s
-
 
 # page number footer
 fp = sec.footer.paragraphs[0]
@@ -109,7 +101,7 @@ for tag, txt in (("begin", None), (None, "PAGE"), ("end", None)):
         e = OxmlElement("w:fldChar"); e.set(qn("w:fldCharType"), tag); r._r.append(e)
     else:
         e = OxmlElement("w:instrText"); e.set(qn("xml:space"), "preserve"); e.text = txt; r._r.append(e)
-r.font.size = Pt(9)
+r.font.size = Pt(BODY)
 
 # ------------------------------------------------------------------ inline markup
 TOKEN = re.compile(r"(\*\*.+?\*\*|\*.+?\*|\^\{.+?\}|_\{.+?\})")
@@ -272,8 +264,8 @@ def figure(path, width, caption, label):
     c.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
     c.paragraph_format.keep_together = True
     rr = c.add_run(f"Figure {label}. ")
-    rr.font.size = Pt(9)
-    add_runs(c, caption, size=9)
+    rr.font.size = Pt(BODY)
+    add_runs(c, caption, size=BODY)
 
 
 def table_caption(label, caption):
@@ -285,8 +277,8 @@ def table_caption(label, caption):
     c.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
     c.paragraph_format.keep_together = True
     rr = c.add_run(f"Table {label}. ")
-    rr.font.size = Pt(9)
-    add_runs(c, caption, size=9)
+    rr.font.size = Pt(BODY)
+    add_runs(c, caption, size=BODY)
 
 
 def cell_border(cell, **edges):
@@ -315,7 +307,7 @@ def cell_margins(table, lr=50, tb=15):
     tblPr.append(m)
 
 
-def booktabs(rows, widths, size=8, header_rows=1, align=None, midrules=(), bold_cells=None,
+def booktabs(rows, widths, size=BODY, header_rows=1, align=None, midrules=(), bold_cells=None,
              rich=None, container=None):
     """rows: list of lists of str. widths in inches. rich[(r,c)] -> list of (text,bold)."""
     if container is None:
@@ -367,58 +359,13 @@ def booktabs(rows, widths, size=8, header_rows=1, align=None, midrules=(), bold_
     return t
 
 
-def float_box(width=TEXT_W):
-    """One-cell table floated to the top of the page across both columns (like figure*)."""
-    t = doc.add_table(rows=1, cols=1)
-    t.autofit = False
-    tblPr = t._tbl.tblPr
-    pp = OxmlElement("w:tblpPr")
-    for k, v in (("leftFromText", "0"), ("rightFromText", "0"), ("topFromText", "0"),
-                 ("bottomFromText", "220"), ("vertAnchor", "margin"), ("horzAnchor", "margin"),
-                 ("tblpXSpec", "center"), ("tblpYSpec", "top")):
-        pp.set(qn(f"w:{k}"), v)
-    ov = OxmlElement("w:tblOverlap"); ov.set(qn("w:val"), "never")
-    style = tblPr.find(qn("w:tblStyle"))
-    pos = 1 if style is not None else 0
-    tblPr.insert(pos, pp)
-    tblPr.insert(pos + 1, ov)
-    tw = tblPr.find(qn("w:tblW"))
-    tw.set(qn("w:w"), str(int(width * 1440))); tw.set(qn("w:type"), "dxa")
-    lay = OxmlElement("w:tblLayout"); lay.set(qn("w:type"), "fixed"); tblPr.append(lay)
-    cell_margins(t, lr=0, tb=0)
-    t._tbl.tblGrid.findall(qn("w:gridCol"))[0].set(qn("w:w"), str(int(width * 1440)))
-    cell = t.cell(0, 0)
-    cell.width = Inches(width)
-    cell_border(cell, top=0, bottom=0, left=0, right=0)
-    return cell
-
-
-def _caption(p, kind, label, caption):
-    p.paragraph_format.first_line_indent = Inches(0)
-    p.paragraph_format.keep_together = True
-    p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-    rr = p.add_run(f"{kind} {label}. ")
-    rr.font.size = Pt(9)
-    add_runs(p, caption, size=9)
-
-
 def wide_figure(path, caption, label):
-    cell = float_box()
-    p = cell.paragraphs[0]
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.first_line_indent = Inches(0)
-    p.add_run().add_picture(path, width=Inches(TEXT_W))
-    c = cell.add_paragraph()
-    c.paragraph_format.space_before = Pt(3)
-    _caption(c, "Figure", label, caption)
+    figure(path, TEXT_W, caption, label)
 
 
 def wide_table(label, caption, rows, widths, **kw):
-    cell = float_box()
-    c = cell.paragraphs[0]
-    c.paragraph_format.space_after = Pt(3)
-    _caption(c, "Table", label, caption)
-    booktabs(rows, widths, container=cell, **kw)
+    table_caption(label, caption)
+    booktabs(rows, widths, **kw)
 
 
 # ------------------------------------------------------------------ data for tables
@@ -457,28 +404,27 @@ tp.paragraph_format.first_line_indent = Inches(0)
 tp.paragraph_format.space_before = Pt(6)
 tp.paragraph_format.space_after = Pt(4)
 r = tp.add_run("Which Model-Selection Criterion Survives Covariate Shift?")
-r.bold = True; r.font.size = Pt(14)
+r.bold = True; r.font.size = Pt(16)
 tp2 = doc.add_paragraph()
 tp2.alignment = WD_ALIGN_PARAGRAPH.CENTER
 tp2.paragraph_format.first_line_indent = Inches(0)
 tp2.paragraph_format.space_after = Pt(14)
 r = tp2.add_run("Small-Sample Polynomial Degree Selection with AIC, BIC, VC Penalization, CV, and IWCV")
-r.bold = True; r.font.size = Pt(12)
+r.bold = True; r.font.size = Pt(13)
 ap = doc.add_paragraph()
 ap.alignment = WD_ALIGN_PARAGRAPH.CENTER
 ap.paragraph_format.first_line_indent = Inches(0)
 ap.paragraph_format.space_after = Pt(18)
-r = ap.add_run("Rackhel Fernando   Chen, Yung Yan   Chen, Kuan Chan")
+r = ap.add_run("Rackhel Fernando   Chen, Yung Yan   Chen, Guan Jun")
 r.font.size = Pt(12)
 
-# ================================================================== BODY (2 columns)
-new_section(2)
+# ================================================================== BODY (1 column)
 
 ah = doc.add_paragraph()
 ah.alignment = WD_ALIGN_PARAGRAPH.CENTER
 ah.paragraph_format.first_line_indent = Inches(0)
 ah.paragraph_format.space_after = Pt(6)
-r = ah.add_run("Abstract"); r.bold = True; r.font.size = Pt(12)
+r = ah.add_run("Abstract"); r.bold = True; r.font.size = Pt(13)
 
 ABSTRACT = [
     "Model-selection criteria are usually justified for training and deployment inputs drawn from the "
@@ -500,8 +446,8 @@ ABSTRACT = [
 ]
 for k, t_ in enumerate(ABSTRACT):
     p = para(t_, indent=(k > 0), italic=True)
-    p.paragraph_format.left_indent = Inches(0.1)
-    p.paragraph_format.right_indent = Inches(0.1)
+    p.paragraph_format.left_indent = Inches(0.4)
+    p.paragraph_format.right_indent = Inches(0.4)
 
 # ------------------------------------------------------------------ 1 Introduction
 h1("1. Introduction")
@@ -600,7 +546,7 @@ para("Table 1 lists the four regression functions (Figure 1). Base is a sine-plu
      "with true degrees 3 and 5. Quintic was added so that a criterion biased toward low degrees cannot "
      "look good by default. Each condition uses 5,000 fresh target points to evaluate the risk.", indent=True)
 
-figure(os.path.join(FIG, "fig1_design.png"), COL_W,
+figure(os.path.join(FIG, "fig1_design.png"), FIG_W,
        "Synthetic design. (a) The three regression functions. (b) Training inputs come from N(0, 1); "
        "target inputs are shifted to N(*δ*, 1). Under shift, the target puts more mass where the training "
        "data are sparse and where the functions diverge from low-degree fits.", 1)
@@ -616,7 +562,7 @@ booktabs([
     ["Abalone [10]", "shell weight → rings", "(4,177)", "near-linear"],
     ["Airfoil [2]", "frequency → sound level", "(1,503)", "21 distinct *x*"],
     ["Power Plant [16]", "temperature → output", "(9,568)", "smooth, curved"],
-], widths=[0.86, 1.28, 0.5, 0.64], size=7.5, midrules=(5,), align="LLCL")
+], widths=[1.4, 2.75, 1.05, 1.3], midrules=(5,), align="LLCL")
 
 h2("4.3. Real-data case studies")
 para("Each real dataset is treated as a finite pool of *N* rows. Training rows are drawn uniformly "
@@ -662,7 +608,7 @@ booktabs([
     ["CV", "5-fold held-out MSE"],
     ["IWCV", "5-fold weighted held-out MSE, Eq. (7)"],
     ["BESTFIX", "fixed degree with lowest median regret, chosen in hindsight (reference only)"],
-], widths=[0.95, 2.33], size=7.5, midrules=(8,), align="LL")
+], widths=[1.6, 4.9], midrules=(8,), align="LL")
 
 h2("4.5. Procedure and statistics")
 para("We cross training size *n* ∈ {20, 40, 80} with the three shift levels, giving nine "
@@ -718,31 +664,26 @@ wide_figure(os.path.join(FIG, "fig2_regret_vs_shift.png"),
        "size (rows). Each point is the median over 300 repetitions. Shift is *δ* for synthetic settings "
        "and the tilt *λ* for real-data cases. BESTFIX is chosen in hindsight with the target results. "
        "The vertical scales differ between panels.", 2)
-T3CAP = ("Median regret ratio under the strongest shift (*δ* = 1 or *λ* = 1). Each cell lists "
-         "*n* = 20 / 40 / 80. For each *n*, bold marks the lowest value among the five deployable "
-         "criteria (ties included). BESTFIX is a hindsight reference; its degrees are in the last "
-         "column.")
+T3CAP = ("Median regret ratio under the strongest shift (*δ* = 1 or *λ* = 1), one row per training "
+         "size *n*. In each row, bold marks the lowest value among the five deployable criteria (ties "
+         "included). BESTFIX is a hindsight reference; its degree is in the last column.")
 crit = ["AICc", "BIC_est", "VC", "CV", "IWCV"]
-rows = [["Setting", "AICc", "BIC_{est}", "VC", "CV", "IWCV", "BESTFIX", "Degree"]]
-rich = {}
-for i, s in enumerate(SETS, start=1):
-    vals = {c: [round(med(s, c, 1.0, n), 2) for n in (20, 40, 80)] for c in crit + ["BESTFIX"]}
-    row = [s]
-    for j, c in enumerate(crit, start=1):
-        segs = []
-        for k in range(3):
-            best = min(vals[cc][k] for cc in crit)
-            segs.append((f"{vals[c][k]:.2f}", vals[c][k] == best))
-            if k < 2:
-                segs.append((" / ", False))
-        rich[(i, j)] = segs
-        row.append("")
-    row.append(" / ".join(f"{v:.2f}" for v in vals["BESTFIX"]))
+rows = [["Setting", "*n*", "AICc", "BIC_{est}", "VC", "CV", "IWCV", "BESTFIX", "Degree"]]
+bold3 = set()
+for s in SETS:
     bd = S[(S.set == s) & (S.criterion == "BESTFIX") & (S.delta == 1.0)].sort_values("n").median_deg
-    row.append(" / ".join(str(int(v)) for v in bd))
-    rows.append(row)
-wide_table(3, T3CAP, rows, widths=[0.78, 0.95, 0.95, 0.95, 0.95, 0.95, 0.9, 0.42], size=7.5, rich=rich,
-         midrules=(5,))
+    bd = [int(v) for v in bd]
+    for k, n in enumerate((20, 40, 80)):
+        vals = [round(med(s, c, 1.0, n), 2) for c in crit]
+        best = min(vals)
+        r_ = len(rows)
+        for j, v in enumerate(vals):
+            if v == best:
+                bold3.add((r_, j + 2))
+        rows.append([s if k == 0 else "", str(n)] + [f"{v:.2f}" for v in vals]
+                    + [f"{round(med(s, 'BESTFIX', 1.0, n), 2):.2f}", str(bd[k])])
+wide_table(3, T3CAP, rows, widths=[1.15, 0.4, 0.62, 0.62, 0.62, 0.62, 0.62, 0.95, 0.7],
+           bold_cells=bold3, midrules=tuple(range(4, len(rows), 3)))
 
 h2("5.3. VC versus CV, with and without shift (H2)")
 para("Across the 42 shifted conditions VC had lower median regret than CV in 19, was inconclusive in 17, "
@@ -753,7 +694,7 @@ para("Across the 42 shifted conditions VC had lower median regret than CV in 19,
      "small-sample property of the criterion that persists under shift, not a specific robustness to "
      "shift. In the misspecified Base setting, which H2 singles out, all six shifted VC–CV "
      "comparisons were inconclusive.", indent=False)
-figure(os.path.join(FIG, "fig3_paired.png"), COL_W,
+figure(os.path.join(FIG, "fig3_paired.png"), FIG_W,
        "Outcomes of the paired bootstrap comparisons, pooled over settings. Numbers are condition counts. "
        "Without shift IWCV equals CV by construction. VC's advantage over CV is already present at zero "
        "shift.", 3)
@@ -783,7 +724,7 @@ para("This one property explains most of the pattern. In Abalone the best degree
      "shifted comparisons. CV and IWCV match the hindsight degrees there (medians 2, 3, 3).")
 
 
-figure(os.path.join(FIG, "fig5_tail.png"), COL_W,
+figure(os.path.join(FIG, "fig5_tail.png"), FIG_W,
        "90th-percentile regret of IWCV against CV in the 42 shifted conditions (log axes). Points above "
        "the dashed diagonal mean IWCV has the heavier upper tail; this holds in 32 of 42 conditions.", 5)
 h2("5.5. Information criteria")
@@ -817,9 +758,9 @@ for s in SETS:
                counts("VC", "IWCV", s)])
 t4.append(["Total", counts("VC", "CV", None, False), counts("VC", "CV"), counts("IWCV", "CV"),
            counts("VC", "IWCV")])
-booktabs(t4, widths=[0.74, 0.64, 0.64, 0.64, 0.64], size=7.5, midrules=(8,), bold_cells={(8, c) for c in range(5)})
+booktabs(t4, widths=[1.3, 1.3, 1.3, 1.3, 1.3], midrules=(8,), bold_cells={(8, c) for c in range(5)})
 
-figure(os.path.join(FIG, "fig6_mechanisms.png"), COL_W,
+figure(os.path.join(FIG, "fig6_mechanisms.png"), FIG_W,
        "(a) Kish effective sample size of the importance weights as a fraction of *n*; markers show the "
        "median over the seven settings and bands span their range. (b) The VC penalty factor in Eq. (6) "
        "as a function of degree. At *n* = 20 it rises from 2.75 to 42.7.", 6)
@@ -836,7 +777,7 @@ booktabs([
                         "12/21 without shift; no VC gain in misspecified Base; BIC_{est} not better than CV"],
     ["H3", "Supported", "Hindsight-best degree ranges from 1 to 5 and changes with *n*; fixed degree 2 "
                         "has regret 21–38 in Cubic"],
-], widths=[0.3, 0.88, 2.1], size=7.5, align="LLL")
+], widths=[0.55, 1.6, 4.35], align="LLL")
 
 h2("6.2. Why exact weights do not rescue CV")
 para("IWCV is unbiased, but model selection takes an argmin over ten noisy scores, so the variance of the "
@@ -941,10 +882,10 @@ for k, ref in enumerate(REFS, 1):
     p.paragraph_format.left_indent = Inches(0.25)
     p.paragraph_format.space_after = Pt(2)
     p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-    rr = p.add_run(f"[{k}] "); rr.font.size = Pt(8.5)
-    add_runs(p, ref, size=8.5)
+    rr = p.add_run(f"[{k}] "); rr.font.size = Pt(BODY)
+    add_runs(p, ref, size=BODY)
 
 doc.core_properties.title = "Which Model-Selection Criterion Survives Covariate Shift?"
-doc.core_properties.author = "Rackhel Fernando; Chen, Yung Yan; Chen, Kuan Chan"
+doc.core_properties.author = "Rackhel Fernando; Chen, Yung Yan; Chen, Guan Jun"
 doc.save(OUTFILE)
 print("saved", OUTFILE)

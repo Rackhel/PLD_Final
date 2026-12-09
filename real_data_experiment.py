@@ -25,10 +25,10 @@ Criteria: AIC, AICc, BIC (likelihood forms), AIC_est, BIC_est (lecture's additiv
   The known-noise forms (AIC_add, BIC_add) are omitted: noise is unknown on real data.
 
 Usage
-  python real_data_experiment.py --data Concrete_Data.xls --x age --y strength --diagnose
-  python real_data_experiment.py --data Concrete_Data.xls --x age --y strength --reps 300 --name concrete_age
+  python real_data_experiment.py --data data/Concrete_Data.xls --x age --y strength --diagnose
+  python real_data_experiment.py --data data/Concrete_Data.xls --x age --y strength --reps 300 --name concrete_age
   python real_data_experiment.py --uci 1 --x shell --y rings --reps 300 --name abalone_shell
-  python real_data_experiment.py --data airfoil_self_noise.dat --x frequency --y sound_pressure_level
+  python real_data_experiment.py --data data/airfoil_self_noise.dat --x frequency --y sound_pressure_level
   python real_data_experiment.py --data pool.csv --x x --y y --quick
 
   --x / --y accept a column name, a unique case-insensitive substring, or a column index.

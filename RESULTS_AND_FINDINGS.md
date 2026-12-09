@@ -503,8 +503,8 @@ Commands (from the folder with the scripts; defaults: 300 repetitions, seed 0):
 ```
 python model_selection_experiment_v4.py --scenario all --reps 300 --out results_v4
 python real_data_experiment.py --uci 1 --x shell --y rings --reps 300 --name abalone_shell
-python real_data_experiment.py --data airfoil_self_noise.dat --x frequency --y sound_pressure_level --reps 300 --seed 0 --name airfoil_frequency --out results_real
-python real_data_experiment.py --data Folds5x2_pp.xlsx --x AT --y PE --reps 300 --seed 0 --name powerplant_AT --out results_real
+python real_data_experiment.py --data data/airfoil_self_noise.dat --x frequency --y sound_pressure_level --reps 300 --seed 0 --name airfoil_frequency --out results_real
+python real_data_experiment.py --data data/Folds5x2_pp.xlsx --x AT --y PE --reps 300 --seed 0 --name powerplant_AT --out results_real
 ```
 
 Requirements: Python 3.9+, `numpy`, `pandas`, `matplotlib`; for the real-data runner also `ucimlrepo` (internet) or a local CSV/Excel file via `--data`.
